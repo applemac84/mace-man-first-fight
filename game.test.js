@@ -30,6 +30,20 @@ test('a reflected laser counts as one of the five hits', () => {
   assert.equal(g.state, 'playing');
 });
 
+test('the game reports a robot hit for its sound effect', () => {
+  const g = Game.create();
+  g.lasers.push({x:0,y:1,z:9.3,vx:0,vy:0,vz:9,reflected:true});
+  Game.update(g, 0.01, {});
+  assert.ok(g.events.includes('robotHit'));
+});
+
+test('the game reports a player hit for a different sound effect', () => {
+  const g = Game.create();
+  g.lasers.push({x:0,y:1,z:0,vx:0,vy:0,vz:0});
+  Game.update(g, 0.01, {});
+  assert.ok(g.events.includes('playerHit'));
+});
+
 test('retry restores the fight after a loss', () => {
   const g = Game.create();
   g.health = 0;
