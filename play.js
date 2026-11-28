@@ -1,4 +1,5 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),overlay=document.querySelector('#message'),health=document.querySelector('#health');
+const roboSprite=new Image();roboSprite.src='robo-man.png';
 let game=Game.create(),started=false,last=0,music=false,audio,beat=0,nextNote=0;const input={};
 function size(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d)}window.addEventListener('resize',size);size();
 function project(x,y,z){const w=canvas.width,h=canvas.height,depth=z+11,scale=Math.min(w,h)*1.35/depth;return {x:w/2+x*scale,y:h*.47+(3.5-y)*scale,s:scale};}
@@ -15,7 +16,7 @@ function person(x,y,z,robot){const p=project(x,y,z),s=p.s;ctx.save();ctx.transla
 function draw(){let w=canvas.width,h=canvas.height;const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#70b8de');sky.addColorStop(.58,'#c3e9ec');sky.addColorStop(.59,'#748b8d');sky.addColorStop(1,'#384650');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
  poly([[-5,0,-3],[5,0,-3],[5,0,18],[-5,0,18]],'#545a66');poly([[-.08,.01,-3],[.08,.01,-3],[.08,.01,18],[-.08,.01,18]],'#f0d984');
  for(let z=18;z>=-2;z-=5){box(-8,z,4,4,5+(z%3),'#708695');box(8,z,4,4,6+(z%3),'#657b90')}
- person(game.robot.x,0,game.robot.z,true);for(const l of game.lasers){const p=project(l.x,l.y,l.z);circle(p.x,p.y,p.s*.15,'#ff444b');circle(p.x,p.y,p.s*.07,'#fff3a3')}
+ if(roboSprite.complete && roboSprite.naturalWidth){const p=project(game.robot.x,0,game.robot.z),h=p.s*2.6,w=h*roboSprite.naturalWidth/roboSprite.naturalHeight;ctx.drawImage(roboSprite,p.x-w/2,p.y-h,w,h)}else person(game.robot.x,0,game.robot.z,true);for(const l of game.lasers){const p=project(l.x,l.y,l.z);circle(p.x,p.y,p.s*.15,'#ff444b');circle(p.x,p.y,p.s*.07,'#fff3a3')}
  const m=game.mace;if(m.active){let p=project(m.x,m.y,m.z);circle(p.x,p.y,p.s*.28,'#10151f');circle(p.x-p.s*.07,p.y-p.s*.08,p.s*.07,'#8d9da6')}
  person(game.player.x,game.player.y,game.player.z,false);if(!m.active){let p=project(game.player.x+.65,game.player.y+1,game.player.z);line(p.x,p.y,p.x+p.s*.3,p.y-p.s*.5,p.s*.08,'#171b23');circle(p.x+p.s*.3,p.y-p.s*.5,p.s*.22,'#171b23')}
  health.textContent='♥ '.repeat(game.health)+'♡ '.repeat(3-game.health);document.querySelector('#robot-health').textContent=`Robo Man: ${game.robot.health} hits left`;if(game.flash){ctx.fillStyle='#ffffff55';ctx.fillRect(0,0,w,h)} }
