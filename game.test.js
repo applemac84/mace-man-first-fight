@@ -9,12 +9,25 @@ test('a thrown mace returns to its owner', () => {
   assert.equal(g.mace.active, false);
 });
 
-test('the mace knocks out Robo Man when it reaches him', () => {
+test('five separate mace hits are needed to defeat Robo Man', () => {
   const g = Game.create();
   g.player.z = 4;
-  Game.throwMace(g);
-  for (let i = 0; i < 90 && g.state === 'playing'; i++) Game.update(g, 1 / 60, {});
+  g.laserTimer = 100;
+  for (let hit = 1; hit <= 5; hit++) {
+    Game.throwMace(g);
+    for (let i = 0; i < 120 && g.state === 'playing' && g.mace.active; i++) Game.update(g, 1 / 60, {});
+    assert.equal(g.robot.health, 5 - hit);
+    if (hit < 5) assert.equal(g.state, 'playing');
+  }
   assert.equal(g.state, 'won');
+});
+
+test('a reflected laser counts as one of the five hits', () => {
+  const g = Game.create();
+  g.lasers.push({x:0,y:1,z:9.3,vx:0,vy:0,vz:9,reflected:true});
+  Game.update(g, 0.01, {});
+  assert.equal(g.robot.health, 4);
+  assert.equal(g.state, 'playing');
 });
 
 test('retry restores the fight after a loss', () => {

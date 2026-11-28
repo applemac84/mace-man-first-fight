@@ -18,7 +18,7 @@ function draw(){let w=canvas.width,h=canvas.height;const sky=ctx.createLinearGra
  person(game.robot.x,0,game.robot.z,true);for(const l of game.lasers){const p=project(l.x,l.y,l.z);circle(p.x,p.y,p.s*.15,'#ff444b');circle(p.x,p.y,p.s*.07,'#fff3a3')}
  const m=game.mace;if(m.active){let p=project(m.x,m.y,m.z);circle(p.x,p.y,p.s*.28,'#10151f');circle(p.x-p.s*.07,p.y-p.s*.08,p.s*.07,'#8d9da6')}
  person(game.player.x,game.player.y,game.player.z,false);if(!m.active){let p=project(game.player.x+.65,game.player.y+1,game.player.z);line(p.x,p.y,p.x+p.s*.3,p.y-p.s*.5,p.s*.08,'#171b23');circle(p.x+p.s*.3,p.y-p.s*.5,p.s*.22,'#171b23')}
- health.textContent='♥ '.repeat(game.health)+'♡ '.repeat(3-game.health);if(game.flash){ctx.fillStyle='#ffffff55';ctx.fillRect(0,0,w,h)} }
+ health.textContent='♥ '.repeat(game.health)+'♡ '.repeat(3-game.health);document.querySelector('#robot-health').textContent=`Robo Man: ${game.robot.health} hits left`;if(game.flash){ctx.fillStyle='#ffffff55';ctx.fillRect(0,0,w,h)} }
 function showEnd(){const won=game.state==='won';overlay.classList.remove('hidden');overlay.innerHTML=`<div class="card"><span class="eyebrow">${won?'CITY SAVED':'TRY AGAIN'}</span><h2>${won?'Robo Man is down!':'Mace Man needs another try!'}</h2><p>${won?'Robo Man crawls away to his hideout. Great work, Mace Man!':'Fly, dodge the lasers, and throw your mace again.'}</p><button id="again">Play again</button></div>`;document.querySelector('#again').onclick=begin}
 function begin(){game=Game.create();for(const k in input)input[k]=false;started=true;overlay.classList.add('hidden');last=0}
 document.querySelector('#start').onclick=begin;document.querySelector('#throw').onclick=()=>Game.throwMace(game);
